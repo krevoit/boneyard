@@ -347,7 +347,7 @@
       const html = `
         <div class="hero" style="padding:14px">
           <div class="fl" style="margin:2px 0 6px"><div class="ap">${r.a}<small>${U.esc(a.city)}</small></div><div class="prog"><i style="width:100%;opacity:.5"></i></div><div class="ap r">${r.b}<small>${U.esc(b.city)}</small></div></div>
-          <div class="row between small"><span class="muted">${U.km(d)} · ~${U.hrs(M.blockTime(M.types.A20N, d))} block</span><span>${U.spark(r.history, 120, 22)}</span></div>
+          <div class="row between small"><span class="muted">${U.km(d)} · ~${U.hrs(M.blockTime(M.types.A20N, d))} block</span><span>${UI.spark(r.history, 120, 22)}</span></div>
         </div>
         <div class="kpis four" style="margin-top:10px">
           ${UI.kpi('Last week', r.last ? UI.money(r.last.profit, true) : '—')}${UI.kpi('Load', r.last ? U.pct(r.last.lf) : '—')}${UI.kpi('Pax', r.last ? U.num(r.last.pax) : '—')}${UI.kpi('Flights', `${offer.freq * 2}`, 'per week')}
