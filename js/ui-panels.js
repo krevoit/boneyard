@@ -497,7 +497,9 @@
         <h4>Controls</h4>
         <div class="small muted">Space: pause / resume · 1–4: game speed · Esc: close · Click airports, planes and boneyards on the globe for details.</div>
         <h4>About</h4>
-        <div class="small muted">Boneyard is a fan-made airline management game. Airline names are used for flavour only. Satellite imagery © Esri, Maxar, Earthstar Geographics.</div>`;
+        <div class="small muted">Boneyard is a fan-made airline management game. Airline names are used for flavour only. Satellite imagery © Esri, Maxar, Earthstar Geographics.</div>
+        <h4>3D aircraft</h4>
+        <div class="small muted">Aircraft models by car66254, AF267 (jsong.js.us), Dave Love (Tyler_Dave) and mudkipz321 on Sketchfab, licensed CC BY 4.0, repainted at runtime. Full list in <a href="CREDITS.md" target="_blank" rel="noopener">CREDITS.md</a>.</div>`;
       return { title: 'Settings', html };
     },
   };

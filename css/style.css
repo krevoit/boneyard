@@ -425,3 +425,5 @@ body.pregame #rail, body.pregame #topbar, body.pregame #ticker, body.pregame #pa
 .hero .plane-img, .hero .plane3d { margin: 6px -4px -6px; }
 .thumb { margin: -4px -4px 6px; border-radius: 10px; overflow: hidden; background: radial-gradient(ellipse at 50% 85%, rgba(255,214,140,.12), transparent 60%), linear-gradient(180deg, #1d2741, #121a2c); }
 .hangar-stage .plane3d { aspect-ratio: 2.4 / 1; }
+
+.p3-loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 12px; }

@@ -2,7 +2,7 @@
 (function () {
   const U = BY.U, ART = BY.ART;
   const P3 = { cache: {}, mounts: [] };
-  if (!window.THREE) { BY.P3 = null; return; }
+  if (!window.THREE) { BY.P3PROC = null; return; }
   const T3 = window.THREE;
   if (T3.ColorManagement) T3.ColorManagement.legacyMode = false;
 
@@ -477,5 +477,5 @@
     return dispose;
   };
 
-  BY.P3 = P3;
+  BY.P3PROC = P3;
 })();
