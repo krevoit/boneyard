@@ -73,9 +73,11 @@
     const steps = 200, bandEdge = [];
     for (let i = 0; i <= steps; i++) {
       const x = (i / steps) * L;
-      const t = U.clamp((x - nl * 0.6) / (tS - nl * 0.6), 0, 1);
-      let a = x < nl * 0.6 ? 0 : Math.PI * (0.18 + 0.5 * Math.pow(t, 1.5));
-      if (x > tS) a = Math.min(Math.PI, a + Math.PI * 0.5 * ((x - tS) / g.tailLen) * 2);
+      const t0 = U.clamp((x - nl * 0.5) / (nl * 0.8), 0, 1);
+      const sweepStart = L * 0.6;
+      const t1 = U.clamp((x - sweepStart) / (L - sweepStart), 0, 1);
+      let a = x < nl * 0.5 ? 0 : Math.PI * (0.43 * (t0 * t0 * (3 - 2 * t0)) + 0.57 * Math.pow(t1, 1.4));
+      a = Math.min(Math.PI, a);
       bandEdge.push([X(x), a]);
     }
     bandEdge.forEach(([x, a], i) => (i ? ctx.lineTo(x, Y(Math.PI - a)) : ctx.moveTo(x, Y(Math.PI - a))));
@@ -112,17 +114,17 @@
       }
       for (const d of exits) { const t0 = thFor(d, rows[0] - 0.42, side), t1 = thFor(d, rows[0] + 0.55, side); ctx.strokeStyle = 'rgba(40,52,70,.4)'; ctx.lineWidth = 3; roundRect(ctx, X(d), Math.min(Y(t0), Y(t1)), X(0.55), Math.abs(Y(t1) - Y(t0)), 6); ctx.stroke(); }
       // cockpit windows
-      const cxa = g.humpH ? nl * 0.95 : nl * 0.45, cxb = g.humpH ? nl * 1.42 : nl * 0.86;
+      const cxa = g.humpH ? nl * 1.0 : nl * 0.5, cxb = g.humpH ? nl * 1.38 : nl * 0.84;
       ctx.fillStyle = '#121b2b'; ctx.beginPath();
       const pts = [];
-      for (let i = 0; i <= 12; i++) { const x = U.lerp(cxa, cxb, i / 12); pts.push([X(x), Y(side > 0 ? 0.62 : 2 * Math.PI - 0.62)]); }
-      for (let i = 12; i >= 0; i--) { const x = U.lerp(cxa, cxb, i / 12); const tt = i / 12; pts.push([X(x), Y(side > 0 ? 0.62 + 0.36 * U.clamp(tt / 0.25, 0.4, 1) : 2 * Math.PI - 0.62 - 0.36 * U.clamp(tt / 0.25, 0.4, 1))]); }
+      for (let i = 0; i <= 12; i++) { const x = U.lerp(cxa, cxb, i / 12); pts.push([X(x), Y(side > 0 ? 0.74 : 2 * Math.PI - 0.74)]); }
+      for (let i = 12; i >= 0; i--) { const x = U.lerp(cxa, cxb, i / 12); const tt = i / 12; pts.push([X(x), Y(side > 0 ? 0.74 + 0.17 * U.clamp(tt / 0.25, 0.45, 1) : 2 * Math.PI - 0.74 - 0.17 * U.clamp(tt / 0.25, 0.45, 1))]); }
       pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill();
-      if (f.mask) { ctx.fillStyle = '#16191f'; ctx.fillRect(X(cxa), Y(side > 0 ? 0.52 : 2 * Math.PI - 1.1), X(cxb - cxa + g.D * 0.3), Y(0.58)); }
+      if (f.mask) { ctx.fillStyle = '#16191f'; ctx.fillRect(X(cxa - 0.1), Y(side > 0 ? 0.66 : 2 * Math.PI - 1.0), X(cxb - cxa + g.D * 0.18), Y(0.34)); }
     }
     // windscreen across the top front
-    ctx.fillStyle = '#121b2b'; const cxa = g.humpH ? nl * 1.12 : nl * 0.6, cxb = g.humpH ? nl * 1.3 : nl * 0.74;
-    ctx.fillRect(X(cxa), Y(2 * Math.PI - 0.5), X(cxb - cxa), Y(0.5)); ctx.fillRect(X(cxa), 0, X(cxb - cxa), Y(0.5));
+    ctx.fillStyle = '#121b2b'; const cxa = g.humpH ? nl * 1.15 : nl * 0.64, cxb = g.humpH ? nl * 1.28 : nl * 0.72;
+    ctx.fillRect(X(cxa), Y(2 * Math.PI - 0.92), X(cxb - cxa), Y(0.2)); ctx.fillRect(X(cxa), Y(0.72), X(cxb - cxa), Y(0.2));
     // titles & registration
     if (!old && o.name) {
       const ryMid = ryAt(L * 0.4);
@@ -199,7 +201,7 @@
         pos.push(x - L / 2, cy + ry * Math.cos(th), rz * Math.sin(th));
         uv.push(x / L, 1 - j / NT);
       }
-      if (i > 0) for (let j = 0; j < NT; j++) { const a = (i - 1) * (NT + 1) + j, b2 = i * (NT + 1) + j; idx.push(a, b2, a + 1, b2, b2 + 1, a + 1); }
+      if (i > 0) for (let j = 0; j < NT; j++) { const a = (i - 1) * (NT + 1) + j, b2 = i * (NT + 1) + j; idx.push(a, a + 1, b2, b2, a + 1, b2 + 1); }
     });
     const geo = new T3.BufferGeometry();
     geo.setAttribute('position', new T3.Float32BufferAttribute(pos, 3));
@@ -254,9 +256,10 @@
     const C1 = old ? oc1 : o.color, C2 = old ? oc2 : o.color2;
     const M = {
       body: new T3.MeshStandardMaterial({ map: tex, roughness: old ? 0.75 : 0.32, metalness: 0.12 }),
-      fin: new T3.MeshStandardMaterial({ map: finTex, roughness: old ? 0.75 : 0.32, metalness: 0.1 }),
-      wing: new T3.MeshStandardMaterial({ color: old ? 0xb8b6ae : 0xc9cfd8, roughness: 0.42, metalness: 0.45 }),
-      cowl: new T3.MeshStandardMaterial({ color: new T3.Color(C1), roughness: 0.3, metalness: 0.2 }),
+      fin: new T3.MeshStandardMaterial({ map: finTex, roughness: old ? 0.75 : 0.32, metalness: 0.1, side: T3.DoubleSide }),
+      wing: new T3.MeshStandardMaterial({ color: old ? 0xb8b6ae : 0xd3d8df, roughness: 0.38, metalness: 0.35, side: T3.DoubleSide }),
+      belly: new T3.MeshStandardMaterial({ color: new T3.Color(C1), roughness: 0.32, metalness: 0.1 }),
+      cowl: new T3.MeshStandardMaterial({ color: new T3.Color(C1), roughness: 0.3, metalness: 0.2, side: T3.DoubleSide }),
       stripe: new T3.MeshStandardMaterial({ color: new T3.Color(C2), roughness: 0.35, metalness: 0.2 }),
       lip: new T3.MeshStandardMaterial({ color: 0xd8dee6, roughness: 0.2, metalness: 0.9 }),
       fan: new T3.MeshStandardMaterial({ color: 0x1b2230, roughness: 0.5, metalness: 0.6 }),
@@ -292,7 +295,7 @@
         if (wl === 'split' || wl === 'fence' || wl === 'md') grp.add(surface(base, tipChord * 0.7, tipChord * 0.06, [X(tipLEx + tipChord * 0.3), tipY - wlH * 0.45, s * (semi + 0.2)], tipChord * 0.3, tipChord * 0.04, 'z', M.cowl));
       }
       // wing-root fairing
-      if (!high) { const fair = new T3.Mesh(new T3.SphereGeometry(1, 24, 12), M.body); fair.scale.set(wc * 0.75, H * 0.16, D * 0.47); fair.position.set(X(wx + wc * 0.45), up(h * 0.82), 0); grp.add(fair); }
+      if (!high) { const fair = new T3.Mesh(new T3.SphereGeometry(1, 32, 16), M.belly); fair.scale.set(wc * 0.72, H * 0.12, D * 0.46); fair.position.set(X(wx + wc * 0.45), up(h * 0.86), 0); grp.add(fair); }
     }
 
     // Engines
@@ -418,8 +421,8 @@
       const d = (L * 0.56) / Math.tan((12 * Math.PI / 180) / 2) / aspect;
       cam.position.set(0, H * 0.25, d); cam.lookAt(0, H * 0.25, 0);
     } else {
-      const R = Math.max(L, span) * 1.25;
-      cam.position.set(-R * 0.6, R * 0.42, R * 0.72); cam.lookAt(L * 0.03, -H * 0.35, 0);
+      const R = Math.max(L, span) * 1.16;
+      cam.position.set(-R * 0.58, R * 0.32, R * 0.78); cam.lookAt(-L * 0.04, -H * 0.3, 0);
     }
     return cam;
   }
