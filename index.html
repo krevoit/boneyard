@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Boneyard · Airline Empire</title>
+  <meta name="description" content="Build an airline from the desert boneyard up: real airliners, real airports, real satellite globe.">
+  <meta name="theme-color" content="#070b14">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M8 38 L20 3 Q22 1 26 2 L31 4 L27 38 Z' fill='%23f5c35b'/%3E%3Cpath d='M14 38 L23 12 L30 13 L28 38 Z' fill='%23e8eef8'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body class="pregame">
+  <div id="map"></div>
+  <div id="vignette"></div>
+
+  <header id="topbar">
+    <div id="brand"></div>
+    <div id="kpis"></div>
+    <div class="clockwrap">
+      <div id="clock"></div>
+      <div id="speed"></div>
+    </div>
+  </header>
+
+  <nav id="rail">
+    <button data-panel="hq"><span class="ic" data-icon="hq"></span><span>HQ</span></button>
+    <button data-panel="fleet"><span class="ic" data-icon="fleet"></span><span>Fleet</span></button>
+    <button data-panel="market"><span class="ic" data-icon="market"></span><span>Market</span></button>
+    <button data-panel="routes"><span class="ic" data-icon="routes"></span><span>Routes</span></button>
+    <button data-panel="airports"><span class="ic" data-icon="airports"></span><span>Slots</span></button>
+    <button data-panel="rivals"><span class="ic" data-icon="rivals"></span><span>Rivals</span></button>
+    <button data-panel="finance"><span class="ic" data-icon="finance"></span><span>Finance</span></button>
+    <button data-panel="settings" class="bottom"><span class="ic" data-icon="settings"></span><span>Settings</span></button>
+  </nav>
+
+  <aside id="panel">
+    <div class="panel-head">
+      <button id="panel-back" class="icon-btn" aria-label="Back"></button>
+      <h2 id="panel-title"></h2>
+      <button id="panel-close" class="icon-btn" aria-label="Close"></button>
+    </div>
+    <div id="panel-body"></div>
+  </aside>
+
+  <div id="card"></div>
+  <div id="toasts"></div>
+  <div id="ticker"></div>
+  <div id="modal-root"></div>
+  <div id="boot"><div class="boot-logo">BONEYARD</div><div class="boot-sub">Warming up the engines…</div></div>
+
+  <script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/data/aircraft.js"></script>
+  <script src="js/data/airlines.js"></script>
+  <script src="js/data/airports.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ui-panels.js"></script>
+  <script src="js/ui-planner.js"></script>
+  <script src="js/ui-cabin.js"></script>
+  <script src="js/ui-newgame.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
