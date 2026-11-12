@@ -165,8 +165,8 @@
     const key = ac.id + (ac.painted === false ? 'o' : 'n');
     if (T.imgs[key]) return T.imgs[key];
     const im = new Image();
-    const svg = BY.ART.forAircraft(ac, st.airline, { px: 360, shadow: false, stored: false });
-    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    const url = BY.P3 && BY.P3.image(M.type(ac), BY.P3.forAircraft(ac, st.airline, { stored: false }), 'side', 720, 260);
+    im.src = url || 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(BY.ART.forAircraft(ac, st.airline, { px: 360, shadow: false, stored: false }));
     T.imgs[key] = im;
     return im;
   }

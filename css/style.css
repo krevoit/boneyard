@@ -415,3 +415,13 @@ body.pregame #rail, body.pregame #topbar, body.pregame #ticker, body.pregame #pa
 .brow.in .st { color: #7fb2ff; }
 @keyframes blink { 50% { opacity: .35; } }
 @media (max-width: 900px) { .term-bottom { grid-template-columns: 1fr; } }
+
+/* ---------- 3D aircraft ---------- */
+.plane-img { display: block; width: 100%; height: auto; }
+.plane3d { position: relative; width: 100%; aspect-ratio: 2.1 / 1; cursor: grab; touch-action: none; }
+.plane3d:active { cursor: grabbing; }
+.plane3d canvas { display: block; width: 100% !important; height: 100% !important; }
+.p3-hint { position: absolute; right: 8px; bottom: 6px; font-size: 10.5px; color: rgba(255,255,255,.45); pointer-events: none; }
+.hero .plane-img, .hero .plane3d { margin: 6px -4px -6px; }
+.thumb { margin: -4px -4px 6px; border-radius: 10px; overflow: hidden; background: radial-gradient(ellipse at 50% 85%, rgba(255,214,140,.12), transparent 60%), linear-gradient(180deg, #1d2741, #121a2c); }
+.hangar-stage .plane3d { aspect-ratio: 2.4 / 1; }

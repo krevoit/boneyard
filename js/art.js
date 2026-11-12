@@ -49,6 +49,7 @@
     pointy: { len: 1.95, p: 1.65, tip: 0.12 }, prop: { len: 1.4, p: 2.0, tip: 0.1 },
   };
 
+  ART.NOSE = NOSE;
   ART.family = function (type) {
     const f = Object.assign({ eng: 'wing2', wing: 'low', tail: 'std', winglet: 'none', mainWheels: 1, engD: 0.55 }, CAT[type.cat], FAM[type.id] || { D: type.aisles === 2 ? 5.8 : 3.9, nose: 'boeing' });
     f.H = f.H || f.D;

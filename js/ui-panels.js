@@ -84,7 +84,7 @@
       const html = `
         <div class="hero">
           <div class="row between top"><div><div class="name">${U.esc(al.name)}</div><div class="sub"><span class="iata">${al.code}</span> · Founded ${U.fmtDay(al.founded)} ${U.gameDate(al.founded).getUTCFullYear()} · Hub ${al.hub}, ${U.esc(M.airports[al.hub].city)}</div></div>${UI.tail(al.color, al.color2, al.code, 44)}</div>
-          ${flagship ? UI.acProfile(flagship, { stored: false }) : UI.profile(ty, al.color, al.color2, al.code + '-001', al.code)}
+          ${flagship ? UI.acProfile(flagship, { stored: false }) : UI.typeImage(ty, { reg: al.code + '-001' }, 'hero', 1100, 520)}
         </div>
         <div class="kpis" style="margin-top:10px">
           ${UI.kpi('Cash', UI.money(st.cash), `Net worth ${U.money(M.netWorth(st))}`)}
@@ -121,7 +121,7 @@
         </div></div></button>`;
   }
   V.fleet = {
-    live: true,
+    live: (sub) => !sub,
     render(st, sub) {
       if (sub) return V.aircraft.render(st, sub);
       const groups = [['Flying', (a) => a.status === 'flying' || (a.routeId && a.status === 'idle')], ['On the ground', (a) => !a.routeId && a.status === 'idle'], ['In the workshop', (a) => ['restoring', 'retrofit', 'maint', 'ferry'].includes(a.status)], ['In storage', (a) => a.status === 'stored'], ['On order', (a) => a.status === 'ordered']];
@@ -198,7 +198,7 @@
       const html = `
         <div class="hero" style="padding:12px 14px">
           <div class="row between top"><div><div class="name" style="font-size:20px">${UI.acName(ac)}</div><div class="sub">${ty.maker} ${ty.name} · ${typeLabel[ty.cat]} · MSN ${ac.msn}</div></div>${UI.statusChip(ac)}</div>
-          ${UI.acProfile(ac)}
+          ${UI.viewer(ac)}
         </div>
         <div style="margin-top:10px">${status}</div>
         <div class="row gap wrap" style="margin-top:10px">${buttons}</div>
@@ -247,6 +247,7 @@
     const age = U.gameDate(st.time).getUTCFullYear() - l.built;
     const airworthy = l.cond >= 0.5;
     return `<div class="item static listing">
+      <div class="thumb">${UI.typeImage(ty, { old: true, oldSeed: l.msn, reg: '', name: '', cond: l.cond, stored: l.cond < 0.5 }, 'hero', 560, 250)}</div>
       <div class="row between gap"><div class="t1">${ty.name} <span class="muted" style="font-weight:500">· ${l.built}</span></div><div class="price">${U.money(l.price)}</div></div>
       <div class="t2">${typeLabel[ty.cat]} · parked at <b style="color:var(--amber)">${U.esc(yard.city)}</b> · ${age} yrs · ${U.num(l.hours)} h · ${U.num(l.cycles)} cycles</div>
       <div class="ops" style="margin:5px 0">${l.ops.map((o) => `ex-<b>${U.esc(o)}</b>`).join(' · ')}</div>
@@ -260,6 +261,7 @@
     const price = ty.price * 1e6, lease = Math.round(price * C.leaseMonthlyPct / 1000) * 1000;
     const fuelSeat = ty.fuel / ty.units;
     return `<div class="item static">
+      <div class="thumb">${UI.typeImage(ty, { reg: '' }, 'hero', 560, 250)}</div>
       <div class="row between gap"><div><div class="t1">${ty.maker} ${ty.name}</div><div class="t2">${typeLabel[ty.cat]} · ${ty.units}–${ty.maxSeats} seats · ${U.km(ty.range)}</div></div><div class="right"><div class="price" style="font:700 15px var(--font)">${U.money(price)}</div><div class="tiny muted">or ${U.money(lease)}/mo</div></div></div>
       <div class="facts" style="grid-template-columns:repeat(4,1fr)"><div><label>Cruise</label><b>${ty.speed}</b></div><div><label>Fuel/seat·h</label><b>${fuelSeat.toFixed(1)}kg</b></div><div><label>Runway</label><b>${U.num(ty.runway)}m</b></div><div><label>Delivery</label><b>${S.deliveryDays(ty)}d</b></div></div>
       <div class="row end gap"><button class="btn sm" data-act="mkLease" data-arg="${ty.id}" ${st.cash < lease ? 'disabled' : ''}>Lease · arrives in ${Math.round(C.leaseDeliveryDays * 24)}h</button><button class="btn sm primary" data-act="mkOrder" data-arg="${ty.id}" ${st.cash < price * C.orderDepositPct ? 'disabled' : ''}>Order · ${U.money(price * C.orderDepositPct)} deposit</button></div></div>`;

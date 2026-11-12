@@ -47,7 +47,28 @@
     const al = BY.S.state ? BY.S.state.airline : { name: '' };
     return BY.ART.plane(type, Object.assign({ color, color2, reg, code, name: al.name }, extra));
   };
-  UI.acProfile = (ac, extra) => BY.ART.forAircraft(ac, BY.S.state.airline, extra);
+  UI.acProfile = function (ac, extra = {}) {
+    const al = BY.S.state.airline;
+    if (BY.P3) { const url = BY.P3.image(BY.M.type(ac), BY.P3.forAircraft(ac, al, extra), extra.view || 'hero', extra.w || 1100, extra.h || 520); if (url) return `<img class="plane-img" src="${url}" alt="${U.esc(BY.M.type(ac).name)}">`; }
+    return BY.ART.forAircraft(ac, al, extra);
+  };
+  UI.typeImage = function (type, opts = {}, view = 'hero', w = 640, h = 300) {
+    const al = BY.S.state.airline;
+    if (BY.P3) { const url = BY.P3.image(type, Object.assign({ color: al.color, color2: al.color2, name: al.name, code: al.code }, opts), view, w, h); if (url) return `<img class="plane-img" src="${url}" alt="${U.esc(type.name)}">`; }
+    return BY.ART.plane(type, Object.assign({ color: al.color, color2: al.color2, name: al.name, code: al.code }, opts));
+  };
+  // Interactive 3D viewer placeholder; mounted after render.
+  UI.viewer = (ac) => BY.P3 ? `<div class="plane3d" data-ac="${ac.id}"><div class="p3-hint">Drag to rotate</div></div>` : UI.acProfile(ac);
+  UI.mountViewers = function (root = document) {
+    if (!BY.P3) return;
+    root.querySelectorAll('.plane3d[data-ac]:not(.mounted)').forEach((el) => {
+      const ac = BY.S.state.fleet.find((a) => a.id === el.dataset.ac); if (!ac) return;
+      el.classList.add('mounted');
+      const hint = el.querySelector('.p3-hint');
+      BY.P3.mount(el, BY.M.type(ac), BY.P3.forAircraft(ac, BY.S.state.airline));
+      if (hint) el.appendChild(hint);
+    });
+  };
 
   // ---------- Widgets ----------
   UI.bar = (v, cls = '', label = '') => `<div class="bar ${cls}" title="${label}"><i style="width:${U.clamp(v * 100, 0, 100).toFixed(1)}%"></i></div>`;
@@ -122,11 +143,12 @@
     $('#panel-body').innerHTML = out.html;
     if (out.keepScroll !== false) $('#panel-body').scrollTop = scroll;
     if (v.after) v.after(st, UI.sub);
+    UI.mountViewers(document.getElementById('panel-body'));
   };
   UI.refreshPanel = function () {
     if (!UI.panel) return;
     const v = UI.views[UI.panel];
-    if (!v || !v.live) return;
+    if (!v || !(typeof v.live === 'function' ? v.live(UI.sub) : v.live)) return;
     const ae = document.activeElement;
     if (ae && $('#panel').contains(ae) && /INPUT|SELECT|TEXTAREA/.test(ae.tagName)) return;
     if (UI._hoverHold) return;

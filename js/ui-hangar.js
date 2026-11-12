@@ -63,7 +63,7 @@
     const q = S.restoreQuote(ac);
     const html = `
       <div class="modal-head"><div class="grow"><h2>Hangar · ${U.esc(where.city || where.name)}</h2><div class="sub">${ac.reg} · ${ty.maker} ${ty.name} · built ${ac.built}${ac.ops && ac.ops.length ? ` · ex-${U.esc(ac.ops[ac.ops.length - 1])}` : ''}</div></div><button class="icon-btn" data-act="hgClose">${UI.icon.close}</button></div>
-      <div class="hangar-stage">${UI.acProfile(ac, { stored: stored && !reqDone })}</div>
+      <div class="hangar-stage">${UI.viewer(ac)}</div>
       <div class="cap" style="margin:6px 0 14px">
         <div><div class="lbl"><span>Condition now</span><b>${U.pct(ac.cond)}</b></div>${UI.condBar(ac.cond)}</div>
         <div><div class="lbl"><span>After all jobs</span><b class="pos">${U.pct(projected)}</b></div>${UI.bar(projected, 'good')}</div>
@@ -77,6 +77,7 @@
       </div>`;
     const m = document.querySelector('.modal.hangar');
     if (m) m.innerHTML = html; else UI.modalOpen(html, 'hangar');
+    UI.mountViewers(document.querySelector('.modal.hangar'));
   }
 
   UI.actions.hgStart = (jid) => {
@@ -264,8 +265,11 @@
         const ty = M.type(ac); const al = S.state.airline;
         const oldSvg = BY.ART.plane(ty, { color: al.color, color2: al.color2, name: al.name, code: al.code, reg: ac.reg, old: true, oldSeed: ac.msn, cond: Math.min(ac.cond, 0.5), shadow: false, px: W });
         const newSvg = BY.ART.plane(ty, { color: al.color, color2: al.color2, name: al.name, code: al.code, reg: ac.reg, cond: 1, shadow: false, px: W });
-        const load = (svg) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg); });
-        Promise.all([load(oldSvg), load(newSvg)]).then(([a, b]) => {
+        const load = (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.src = src; });
+        const svgUrl = (svg) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        const base = { color: al.color, color2: al.color2, name: al.name, code: al.code, reg: ac.reg };
+        const p3 = BY.P3 && [BY.P3.image(ty, Object.assign({}, base, { old: true, oldSeed: ac.msn, cond: Math.min(ac.cond, 0.5) }), 'side', W, Math.round(W * 0.36)), BY.P3.image(ty, Object.assign({}, base, { cond: 1 }), 'side', W, Math.round(W * 0.36))];
+        Promise.all(p3 && p3[0] && p3[1] ? [load(p3[0]), load(p3[1])] : [load(svgUrl(oldSvg)), load(svgUrl(newSvg))]).then(([a, b]) => {
           if (!H || H.view !== 'paint') return;
           const w = a.width, h = a.height, dpr = Math.min(2, window.devicePixelRatio || 1);
           cv.width = w * dpr; cv.height = h * dpr; cv.style.width = '100%';
