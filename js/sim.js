@@ -97,7 +97,7 @@
     const price = Math.round(val * (0.42 + r() * 0.16) / 1e4) * 1e4;
     const gap = Math.max(0, C.restoreTarget - cond);
     const restoreCost = Math.round((type.price * 1e6 * gap * 0.11 + M.totalSeats(cabin) * 900) / 1e4) * 1e4;
-    const restoreDays = Math.round(7 + gap * 75);
+    const restoreDays = Math.round((C.contractorDays[0] + gap * (C.contractorDays[1] - C.contractorDays[0]) / 0.7) * 2) / 2;
     return {
       id: U.uid('L'), typeId: type.id, built, cond, hours, cycles: Math.round(hours * cyclesPerHour), yard, ops,
       msn: String(Math.floor(500 + r() * 9000 + (built - 1990) * 120)), cabin, amen, price, restoreCost, restoreDays, listedAt: state.time,
@@ -137,7 +137,7 @@
     const type = M.types[l.typeId];
     spend(st, l.price);
     const ac = newAircraft(st, type, {
-      built: l.built, cond: l.cond, hours: l.hours, cycles: l.cycles, status: 'stored', loc: l.yard, purchase: l.price,
+      built: l.built, cond: l.cond, hours: l.hours, cycles: l.cycles, status: 'stored', loc: l.yard, purchase: l.price, painted: false,
       cabin: JSON.parse(JSON.stringify(l.cabin)), amen: JSON.parse(JSON.stringify(l.amen)), ops: l.ops.slice(), msn: l.msn,
     });
     log(ac, st, `Built ${l.built} (MSN ${l.msn}). Previously flew for ${l.ops.join(', ')}.`);
@@ -159,9 +159,10 @@
     S.emit('change');
     return { ok: true };
   };
+  S.deliveryDays = (type) => Math.max(2, Math.round(type.delivery * C.orderDelayScale));
   S.restoreQuote = function (ac) {
     const type = M.type(ac); const gap = Math.max(0, C.restoreTarget - ac.cond);
-    return { cost: Math.round((type.price * 1e6 * gap * 0.11 + M.totalSeats(ac.cabin) * 900) / 1e4) * 1e4, days: Math.round(7 + gap * 75) };
+    return { cost: Math.round((type.price * 1e6 * gap * 0.11 + M.totalSeats(ac.cabin) * 900) / 1e4) * 1e4, days: Math.round((C.contractorDays[0] + gap * (C.contractorDays[1] - C.contractorDays[0]) / 0.7) * 2) / 2 };
   };
 
   S.orderNew = function (typeId, lease) {
@@ -175,15 +176,15 @@
       ac.built = U.gameDate(st.time).getUTCFullYear() - Math.floor(Math.random() * 2);
       log(ac, st, `Leased from a lessor at ${U.money(monthly)}/month.`);
       st.fleet.push(ac);
-      news(st, `${st.airline.name} signs a lease for a ${type.name}, arriving in ${C.leaseDeliveryDays} days.`, 'good', true);
+      news(st, `${st.airline.name} signs a lease for a ${type.name}, arriving in ${Math.round(C.leaseDeliveryDays * 24)} hours.`, 'good', true);
     } else {
       const dep = price * C.orderDepositPct;
       if (!afford(st, dep)) return S.err(`Need ${U.money(dep)} deposit`);
       spend(st, dep);
-      const ac = newAircraft(st, type, { status: 'ordered', readyAt: st.time + type.delivery * 24, purchase: price, balanceDue: price - dep, loc: st.airline.hub });
+      const ac = newAircraft(st, type, { status: 'ordered', readyAt: st.time + S.deliveryDays(type) * 24, purchase: price, balanceDue: price - dep, loc: st.airline.hub });
       log(ac, st, `Ordered new from ${type.maker}. ${U.money(dep)} deposit paid.`);
       st.fleet.push(ac);
-      news(st, `${st.airline.name} orders a brand-new ${type.name} from ${type.maker}. Delivery in ${type.delivery} days.`, 'good', true);
+      news(st, `${st.airline.name} orders a brand-new ${type.name} from ${type.maker}. Delivery in ${S.deliveryDays(type).toFixed(0)} days.`, 'good', true);
     }
     S.emit('change');
     return { ok: true };
@@ -227,7 +228,7 @@
     const hard = cost > 0;
     if (hard) cost += C.retrofitLabor;
     const soft = JSON.stringify(amen.meal) !== JSON.stringify(ac.amen.meal) || amen.bags !== ac.amen.bags;
-    return { cost: Math.round(cost), days: hard ? C.retrofitDays + Math.min(5, Math.floor(cost / 4e6)) : 0, changed: changed || soft, hard };
+    return { cost: Math.round(cost), days: hard ? C.retrofitDays + Math.min(0.75, cost / 2e7) : 0, changed: changed || soft, hard };
   };
   S.retrofit = function (acId, cabin, amen) {
     const st = S.state; const ac = st.fleet.find((a) => a.id === acId); if (!ac) return S.err('No aircraft');
@@ -508,7 +509,7 @@
         break;
       case 'restoring':
         if (t >= ac.readyAt) {
-          ac.cond = Math.max(ac.cond, ac.restoreTo || C.restoreTarget); ac.status = 'stored';
+          ac.cond = Math.max(ac.cond, ac.restoreTo || C.restoreTarget); ac.status = 'stored'; ac.painted = true;
           log(ac, st, `Restoration complete. Condition ${U.pct(ac.cond)}.`);
           news(st, `${ac.reg} is back from the dead: restoration complete at ${M.loc(ac.loc).city}. Ferrying to ${st.airline.hub}.`, 'good', true);
           startFerry(st, ac, ac.routeId ? st.routes.find((r) => r.id === ac.routeId)?.a || st.airline.hub : st.airline.hub);

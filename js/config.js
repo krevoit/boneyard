@@ -6,17 +6,17 @@ BY.CONFIG = {
   saveKey: 'boneyard.save.v1',
   startDate: Date.UTC(2027, 0, 4, 6, 0, 0), // Mon 4 Jan 2027 06:00 UTC
 
-  // Simulation speed: game hours advanced per real second.
+  // Simulation speed: game hours advanced per real second. Normal = a 1-hour flight takes 10 real minutes.
   speeds: [
-    { id: 0, label: 'Pause', rate: 0 },
-    { id: 1, label: 'Live', rate: 1 / 60 },   // 1 game minute / s
-    { id: 2, label: 'Fast', rate: 0.25 },     // 15 game min / s
-    { id: 3, label: 'Faster', rate: 1 },      // 1 game hour / s
-    { id: 4, label: 'Fastest', rate: 4 },     // 4 game hours / s
+    { id: 0, label: 'Pause', rate: 0, hint: 'Paused' },
+    { id: 1, label: 'Normal', rate: 1 / 600, hint: '1 game hour = 10 min' },
+    { id: 2, label: 'Fast', rate: 1 / 60, hint: '1 game hour = 1 min' },
+    { id: 3, label: 'Faster', rate: 0.1, hint: '1 game hour = 10 s' },
+    { id: 4, label: 'Fastest', rate: 0.5, hint: '1 game hour = 2 s' },
   ],
-  defaultSpeed: 3,
+  defaultSpeed: 1,
   simStepHours: 0.25,
-  awayRate: 1 / 60,        // game hours per real second while the tab is closed
+  awayRate: 1 / 600,       // game hours per real second while the tab is closed (Normal speed)
   awayCapHours: 24 * 14,   // catch up at most two game weeks
 
   difficulties: {
@@ -43,13 +43,15 @@ BY.CONFIG = {
   condPerCycle: 0.0009,
   condPerHour: 0.00028,
   autoMaintThreshold: 0.58,
-  maintCheckDays: 6,
+  maintCheckDays: 1,
   maintCheckCostPct: 0.025,
   restoreTarget: 0.86,
-  retrofitDays: 2,
+  retrofitDays: 0.25,
   retrofitLabor: 60000,
   leaseMonthlyPct: 0.0086,
-  leaseDeliveryDays: 7,
+  leaseDeliveryDays: 0.5,
+  orderDelayScale: 0.12,  // factory delivery days are scaled by this
+  contractorDays: [1.5, 4], // hired restoration crews: min..max game days
   orderDepositPct: 0.25,
   sellFactor: 0.9,
   baseLoanRate: 0.055,

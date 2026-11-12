@@ -16,6 +16,7 @@
     rivals: I('<path d="M4 20 10 4l2 7 2-7 6 16"/><path d="M7 13h10"/>'),
     finance: I('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
     settings: I('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+    terminal: I('<path d="M3 20h18"/><path d="M4 20V10l8-4 8 4v10"/><path d="M8 20v-5h3v5M13 13h3v3h-3z"/><path d="M12 6V3"/>'),
     close: I('<path d="M6 6l12 12M18 6 6 18"/>'),
     back: I('<path d="M15 6l-6 6 6 6"/>'),
     pause: I('<path d="M9 5v14M15 5v14" stroke-width="2.4"/>'),
@@ -41,42 +42,12 @@
       <text x="22" y="30" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#fff" transform="rotate(-8 22 30)">${U.esc((code || '').slice(0, 2))}</text>
     </svg>`;
   };
-  // Side profile of an airliner in house livery.
-  UI.profile = function (type, color, color2, reg, code, w = 560) {
-    const wide = type.aisles === 2, jumbo = type.cat === 'jumbo', prop = type.cat === 'turboprop';
-    const L = 520, H = wide ? 50 : 40, y0 = 70;
-    const top = y0 - H / 2, bot = y0 + H / 2;
-    const hump = jumbo && type.id !== 'A388' ? `<path d="M70 ${top} Q90 ${top - 22} 170 ${top - 20} L215 ${top - 18} Q230 ${top - 10} 235 ${top} Z" fill="#f4f6f9"/>` : '';
-    const deck2 = type.id === 'A388' ? `<rect x="80" y="${top - 18}" width="330" height="22" rx="11" fill="#f4f6f9"/>` : '';
-    const winY = y0 - H * 0.12;
-    let wins = '';
-    for (let x = 95; x < 430; x += wide ? 9 : 10) wins += `<rect x="${x}" y="${winY}" width="4" height="5" rx="1.6" fill="#2b3a52"/>`;
-    if (type.id === 'A388') for (let x = 100; x < 400; x += 10) wins += `<rect x="${x}" y="${top - 10}" width="4" height="5" rx="1.6" fill="#2b3a52"/>`;
-    const eng = prop
-      ? `<rect x="190" y="${top - 6}" width="60" height="12" rx="6" fill="#d9dee6"/><ellipse cx="188" cy="${top}" rx="2" ry="20" fill="#8b95a5" opacity="0.6"/>`
-      : `<rect x="${wide ? 180 : 195}" y="${bot + 4}" width="${wide ? 70 : 55}" height="${wide ? 22 : 17}" rx="9" fill="#dfe3ea" stroke="#b9c0cc" stroke-width="0.8"/><rect x="${wide ? 180 : 195}" y="${bot + 4}" width="12" height="${wide ? 22 : 17}" rx="5" fill="${color}"/>`;
-    const tailEng = type.id === 'MD11' ? `<rect x="452" y="${top - 30}" width="46" height="14" rx="7" fill="#dfe3ea"/>` : '';
-    const rearEng = type.id === 'B712' || type.cat === 'regional' && type.id === 'CRJ9' ? `<rect x="400" y="${top - 6}" width="44" height="13" rx="6.5" fill="#dfe3ea"/>` : '';
-    return `<svg class="profile" viewBox="0 0 ${L + 40} 150" width="100%" style="max-width:${w}px" aria-label="${U.esc(type.name)} in house livery">
-      <defs><linearGradient id="fus" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.7" stop-color="#eef1f5"/><stop offset="1" stop-color="#c9d0db"/></linearGradient></defs>
-      <ellipse cx="290" cy="${bot + 38}" rx="250" ry="6" fill="rgba(0,0,0,0.35)"/>
-      ${hump}${deck2}
-      <path d="M40 ${y0} Q42 ${top} 90 ${top} L440 ${top} L520 ${top - 6} L535 ${top - 2} L520 ${y0 + 2} L440 ${bot} L90 ${bot} Q42 ${bot} 40 ${y0} Z" fill="url(#fus)" stroke="#b9c0cc" stroke-width="0.8"/>
-      <path d="M40 ${y0 + 3} Q60 ${bot - 2} 110 ${bot - 4} L440 ${bot - 6} L520 ${y0 + 2} L440 ${bot} L90 ${bot} Q42 ${bot} 40 ${y0} Z" fill="${color}" opacity="0.95"/>
-      <path d="M60 ${y0 + 6} L440 ${y0 + 2} L470 ${y0 - 1}" stroke="${color2}" stroke-width="3" fill="none"/>
-      <path d="M440 ${top} L470 ${top - 58} Q474 ${top - 64} 486 ${top - 64} L512 ${top - 64} L520 ${top - 6} Z" fill="${color}"/>
-      <path d="M458 ${top - 20} L476 ${top - 58} L500 ${top - 58} L506 ${top - 22} Z" fill="${color2}" opacity="0.9"/>
-      <text x="490" y="${top - 30}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" font-weight="800" fill="#fff">${U.esc(code)}</text>
-      <path d="M480 ${y0 - 4} L540 ${y0 - 10} L540 ${y0 - 4} L482 ${y0 + 1} Z" fill="#cfd5de"/>
-      ${wins}
-      <path d="M52 ${y0 - 9} Q58 ${top + 4} 74 ${top + 3} L76 ${y0 - 8} Z" fill="#1d2738"/>
-      <path d="M170 ${y0 + 4} L300 ${y0 + 2} L330 ${y0 + 22} L250 ${y0 + 26} Z" fill="#c7ced9" opacity="0.95"/>
-      ${eng}${tailEng}${rearEng}
-      <text x="420" y="${bot - 9}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="8" fill="rgba(255,255,255,0.85)">${U.esc(reg)}</text>
-      <line x1="120" y1="${bot}" x2="120" y2="${bot + 26}" stroke="#596377" stroke-width="3"/><circle cx="120" cy="${bot + 28}" r="5" fill="#222a36"/>
-      <line x1="260" y1="${bot}" x2="260" y2="${bot + 26}" stroke="#596377" stroke-width="3"/><circle cx="256" cy="${bot + 28}" r="6" fill="#222a36"/><circle cx="266" cy="${bot + 28}" r="6" fill="#222a36"/>
-    </svg>`;
+  // Side profile of an airliner in house livery (or an aircraft's current paint).
+  UI.profile = function (type, color, color2, reg, code, extra = {}) {
+    const al = BY.S.state ? BY.S.state.airline : { name: '' };
+    return BY.ART.plane(type, Object.assign({ color, color2, reg, code, name: al.name }, extra));
   };
+  UI.acProfile = (ac, extra) => BY.ART.forAircraft(ac, BY.S.state.airline, extra);
 
   // ---------- Widgets ----------
   UI.bar = (v, cls = '', label = '') => `<div class="bar ${cls}" title="${label}"><i style="width:${U.clamp(v * 100, 0, 100).toFixed(1)}%"></i></div>`;
@@ -204,7 +175,7 @@
   UI.renderSpeed = function () {
     const st = S.state; if (!st) return;
     const icons = [UI.icon.pause, UI.icon.play, UI.icon.ff, UI.icon.fff, UI.icon.ffff];
-    $('#speed').innerHTML = C.speeds.map((s) => `<button class="${st.speed === s.id ? 'on' : ''}" data-act="speed" data-arg="${s.id}" title="${s.label} (key ${s.id === 0 ? 'Space' : s.id})">${icons[s.id]}</button>`).join('');
+    $('#speed').innerHTML = C.speeds.map((s) => `<button class="${st.speed === s.id ? 'on' : ''}" data-act="speed" data-arg="${s.id}" title="${s.label}: ${s.hint} (key ${s.id === 0 ? 'Space' : s.id})">${icons[s.id]}</button>`).join('');
   };
   UI.actions.speed = (id) => { S.state.speed = +id; if (+id > 0) S.state._lastSpeed = +id; UI.renderSpeed(); };
   UI.live = function () {
@@ -245,7 +216,8 @@
       if (fn) fn(el.type === 'checkbox' ? el.checked : el.value, el, e);
     });
     $('#panel').addEventListener('mouseenter', () => (UI._hoverHold = false));
-    document.querySelectorAll('#rail button').forEach((b) => b.addEventListener('click', () => (UI.panel === b.dataset.panel && !UI.sub ? UI.close() : UI.open(b.dataset.panel))));
+    document.querySelectorAll('#rail button[data-panel]').forEach((b) => b.addEventListener('click', () => (UI.panel === b.dataset.panel && !UI.sub ? UI.close() : UI.open(b.dataset.panel))));
+    const tb = document.querySelector('#rail button[data-terminal]'); if (tb) tb.addEventListener('click', () => UI.openTerminal());
     $('#panel-close').addEventListener('click', () => UI.close());
     $('#panel-back').addEventListener('click', () => { const b = $('#panel-back').dataset.back; if (b) { const [p, s] = b.split(':'); UI.open(p, s || null); } });
     document.addEventListener('keydown', (e) => {

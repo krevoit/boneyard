@@ -84,7 +84,7 @@
       const html = `
         <div class="hero">
           <div class="row between top"><div><div class="name">${U.esc(al.name)}</div><div class="sub"><span class="iata">${al.code}</span> · Founded ${U.fmtDay(al.founded)} ${U.gameDate(al.founded).getUTCFullYear()} · Hub ${al.hub}, ${U.esc(M.airports[al.hub].city)}</div></div>${UI.tail(al.color, al.color2, al.code, 44)}</div>
-          ${UI.profile(ty, al.color, al.color2, flagship ? flagship.reg : 'N-' + al.code, al.code)}
+          ${flagship ? UI.acProfile(flagship, { stored: false }) : UI.profile(ty, al.color, al.color2, al.code + '-001', al.code)}
         </div>
         <div class="kpis" style="margin-top:10px">
           ${UI.kpi('Cash', UI.money(st.cash), `Net worth ${U.money(M.netWorth(st))}`)}
@@ -150,7 +150,7 @@
       const can = (s) => s.includes(ac.status);
       let status = '';
       if (ac.status === 'stored') status = ac.cond < 0.5
-        ? `<div class="note warn">Parked at ${locLabel(ac.loc)} and <b>not airworthy</b> (${U.pct(ac.cond)}). Restore it to bring it back to life.</div>`
+        ? `<div class="note warn">Parked at ${locLabel(ac.loc)} and <b>not airworthy</b> (${U.pct(ac.cond)}). Open the hangar and get your hands dirty, or hire contractors and wait.</div>`
         : `<div class="note">Parked at ${locLabel(ac.loc)}. It's airworthy, so it can fly home now or be restored further first.</div>`;
       else if (ac.status === 'restoring') status = `<div class="note">Engineers are bringing this airframe back to life at ${locLabel(ac.loc)}. Ready ${U.fmtDate(ac.readyAt)}, then it ferries to ${route ? route.a : al.hub}.</div>`;
       else if (ac.status === 'ordered') status = `<div class="note">${ac.lease ? 'Lease delivery' : `New from ${ty.maker}`} arrives ${U.fmtDate(ac.readyAt)}${ac.balanceDue ? ` · ${U.money(ac.balanceDue)} due on delivery` : ''}.</div>`;
@@ -165,7 +165,8 @@
 
       const restoreQ = S.restoreQuote(ac);
       const buttons = [
-        can(['stored']) && ac.cond < C.restoreTarget - 0.02 ? `<button class="btn primary" data-act="acRestore" data-arg="${ac.id}">${UI.icon.wrench} Restore · ${U.money(restoreQ.cost)} · ${restoreQ.days}d</button>` : '',
+        can(['stored', 'idle']) ? `<button class="btn ${ac.status === 'stored' ? 'primary' : ''}" data-act="acHangar" data-arg="${ac.id}">${UI.icon.wrench} ${ac.status === 'stored' && ac.cond < 0.5 ? 'Restore in the hangar' : ac.painted === false ? 'Hangar · repaint' : 'Hangar'}</button>` : '',
+        can(['stored']) && ac.cond < C.restoreTarget - 0.02 ? `<button class="btn ghost" data-act="acRestore" data-arg="${ac.id}">Hire contractors · ${U.money(restoreQ.cost)} · ${restoreQ.days}d</button>` : '',
         can(['stored']) && ac.cond >= 0.5 ? `<button class="btn" data-act="acFerry" data-arg="${ac.id}">Fly to ${al.hub}</button>` : '',
         `<button class="btn" data-act="acCabin" data-arg="${ac.id}">${UI.icon.seat} Cabin & service</button>`,
         can(['idle', 'stored']) && ac.cond < 0.92 && M.airports[ac.loc] ? `<button class="btn" data-act="acMaint" data-arg="${ac.id}">Heavy check · ${U.money(ty.price * 1e6 * C.maintCheckCostPct)}</button>` : '',
@@ -197,7 +198,7 @@
       const html = `
         <div class="hero" style="padding:12px 14px">
           <div class="row between top"><div><div class="name" style="font-size:20px">${UI.acName(ac)}</div><div class="sub">${ty.maker} ${ty.name} · ${typeLabel[ty.cat]} · MSN ${ac.msn}</div></div>${UI.statusChip(ac)}</div>
-          ${UI.profile(ty, al.color, al.color2, ac.reg, al.code)}
+          ${UI.acProfile(ac)}
         </div>
         <div style="margin-top:10px">${status}</div>
         <div class="row gap wrap" style="margin-top:10px">${buttons}</div>
@@ -237,6 +238,7 @@
   };
   A.acRenameOk = (id) => { S.rename(id, document.getElementById('nick').value.trim()); UI.modalClose(); };
   A.acCabin = (id) => UI.openCabin(id);
+  A.acHangar = (id) => UI.openHangar(id);
 
   // ---------- Market ----------
   UI.mk = { tab: 'used', cat: 'all', sort: 'price', yard: '' };
@@ -259,8 +261,8 @@
     const fuelSeat = ty.fuel / ty.units;
     return `<div class="item static">
       <div class="row between gap"><div><div class="t1">${ty.maker} ${ty.name}</div><div class="t2">${typeLabel[ty.cat]} · ${ty.units}–${ty.maxSeats} seats · ${U.km(ty.range)}</div></div><div class="right"><div class="price" style="font:700 15px var(--font)">${U.money(price)}</div><div class="tiny muted">or ${U.money(lease)}/mo</div></div></div>
-      <div class="facts" style="grid-template-columns:repeat(4,1fr)"><div><label>Cruise</label><b>${ty.speed}</b></div><div><label>Fuel/seat·h</label><b>${fuelSeat.toFixed(1)}kg</b></div><div><label>Runway</label><b>${U.num(ty.runway)}m</b></div><div><label>Delivery</label><b>${ty.delivery}d</b></div></div>
-      <div class="row end gap"><button class="btn sm" data-act="mkLease" data-arg="${ty.id}" ${st.cash < lease ? 'disabled' : ''}>Lease · arrives in ${C.leaseDeliveryDays}d</button><button class="btn sm primary" data-act="mkOrder" data-arg="${ty.id}" ${st.cash < price * C.orderDepositPct ? 'disabled' : ''}>Order · ${U.money(price * C.orderDepositPct)} deposit</button></div></div>`;
+      <div class="facts" style="grid-template-columns:repeat(4,1fr)"><div><label>Cruise</label><b>${ty.speed}</b></div><div><label>Fuel/seat·h</label><b>${fuelSeat.toFixed(1)}kg</b></div><div><label>Runway</label><b>${U.num(ty.runway)}m</b></div><div><label>Delivery</label><b>${S.deliveryDays(ty)}d</b></div></div>
+      <div class="row end gap"><button class="btn sm" data-act="mkLease" data-arg="${ty.id}" ${st.cash < lease ? 'disabled' : ''}>Lease · arrives in ${Math.round(C.leaseDeliveryDays * 24)}h</button><button class="btn sm primary" data-act="mkOrder" data-arg="${ty.id}" ${st.cash < price * C.orderDepositPct ? 'disabled' : ''}>Order · ${U.money(price * C.orderDepositPct)} deposit</button></div></div>`;
   }
   V.market = {
     live: false, wide: false,
@@ -292,10 +294,10 @@
   A.mkBuy = (id) => {
     const l = S.state.listings.find((x) => x.id === id); if (!l) return;
     const ty = M.types[l.typeId];
-    UI.confirm(`Buy ${ty.name}`, `${l.built} ${ty.name}, ex-${l.ops[l.ops.length - 1]}, parked at ${M.yards[l.yard].city}. Price ${U.money(l.price)}. ${l.cond < 0.5 ? `It isn't airworthy yet. Restoration is about ${U.money(l.restoreCost)} and ${l.restoreDays} days.` : 'It can fly out right away, though restoring it first improves reliability and costs.'}`, `Buy for ${U.money(l.price)}`, () => { const r = S.buyUsed(id); if (UI.result(r)) UI.open('fleet', r.ac.id); });
+    UI.confirm(`Buy ${ty.name}`, `${l.built} ${ty.name}, ex-${l.ops[l.ops.length - 1]}, parked at ${M.yards[l.yard].city}. Price ${U.money(l.price)}. ${l.cond < 0.5 ? `It isn't airworthy yet: restore it yourself in the hangar, or hire contractors (about ${U.money(l.restoreCost)}, ${l.restoreDays} days).` : 'It can fly out right away, though restoring it first improves reliability and costs.'}`, `Buy for ${U.money(l.price)}`, () => { const r = S.buyUsed(id); if (UI.result(r)) { UI.open('fleet', r.ac.id); setTimeout(() => UI.openHangar(r.ac.id), 400); } });
   };
-  A.mkLease = (id) => { const ty = M.types[id]; const lease = Math.round(ty.price * 1e6 * C.leaseMonthlyPct / 1000) * 1000; UI.confirm(`Lease a ${ty.name}`, `${U.money(lease)} per month, starting now. It's delivered to ${S.state.airline.hub} in ${C.leaseDeliveryDays} days. You can return it any time for a two-month fee.`, 'Sign lease', () => UI.result(S.orderNew(id, true))); };
-  A.mkOrder = (id) => { const ty = M.types[id]; UI.confirm(`Order a ${ty.name}`, `Buy new from ${ty.maker} for ${U.money(ty.price * 1e6)}. ${U.money(ty.price * 1e6 * C.orderDepositPct)} deposit now, the rest on delivery in ${ty.delivery} days.`, 'Place order', () => UI.result(S.orderNew(id, false))); };
+  A.mkLease = (id) => { const ty = M.types[id]; const lease = Math.round(ty.price * 1e6 * C.leaseMonthlyPct / 1000) * 1000; UI.confirm(`Lease a ${ty.name}`, `${U.money(lease)} per month, starting now. It's delivered to ${S.state.airline.hub} in ${Math.round(C.leaseDeliveryDays * 24)} hours. You can return it any time for a two-month fee.`, 'Sign lease', () => UI.result(S.orderNew(id, true))); };
+  A.mkOrder = (id) => { const ty = M.types[id]; UI.confirm(`Order a ${ty.name}`, `Buy new from ${ty.maker} for ${U.money(ty.price * 1e6)}. ${U.money(ty.price * 1e6 * C.orderDepositPct)} deposit now, the rest on delivery in ${S.deliveryDays(ty)} days.`, 'Place order', () => UI.result(S.orderNew(id, false))); };
 
   // ---------- Routes ----------
   V.routes = {
@@ -530,8 +532,10 @@
       <div class="row gap wrap" style="margin-top:12px">
         ${existing ? `<button class="btn sm" data-act="openRoute" data-arg="${existing.id}">View ${hub.iata}–${iata}</button>` : !isHub ? `<button class="btn sm primary" data-act="planFromCard" data-arg="${hub.iata}:${iata}">Plan ${hub.iata} → ${iata}</button>` : `<button class="btn sm primary" data-act="planFromCard" data-arg="${iata}:">Plan route from hub</button>`}
         ${!isHub && routes.length ? `<button class="btn sm" data-act="planFromCard" data-arg="${iata}:">Plan from ${iata}</button>` : ''}
+        ${isHub || routes.length ? `<button class="btn sm" data-act="cardTerminal" data-arg="${iata}">Walk the terminal</button>` : ''}
       </div>`;
   };
+  A.cardTerminal = (x) => { UI.hideCard(); UI.openTerminal(x); };
   A.planFromCard = (arg) => { const [a, b] = arg.split(':'); UI.hideCard(); UI.openPlanner(a, b || null); };
   UI.cards.plane = function (st, id) {
     const ac = findAc(id); if (!ac) return '';
